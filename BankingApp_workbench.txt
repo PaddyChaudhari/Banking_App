@@ -1,0 +1,63 @@
+create database banking_app;
+use banking_app;
+
+
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('ADMIN', 'CUSTOMER') NOT NULL,
+    status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+select * from accounts;
+
+
+CREATE TABLE accounts (
+    account_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    account_number VARCHAR(20) NOT NULL UNIQUE,
+    balance DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+    status ENUM('ACTIVE', 'CLOSED') NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+
+CREATE TABLE transactions (
+    transaction_id INT PRIMARY KEY AUTO_INCREMENT,
+    sender_acc_id INT,
+    receiver_acc_id INT,
+    amount DECIMAL(15, 2) NOT NULL,
+    type ENUM('CREDIT', 'DEBIT', 'TRANSFER') NOT NULL,
+    transaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_acc_id) REFERENCES accounts(account_id),
+    FOREIGN KEY (receiver_acc_id) REFERENCES accounts(account_id)
+);
+
+ALTER TABLE users
+  ADD COLUMN mpin CHAR(6) NULL AFTER password;
+
+CREATE INDEX idx_users_mpin ON users(mpin);
+
+select * from transactions;
+
+INSERT INTO users (first_name, last_name, email, password, role, status)
+VALUES ('Admin', 'Admin', 'admin@example.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'ADMIN', 'ACTIVE');
+
+
+UPDATE users SET mpin = '123456' WHERE email='admin@example.com';
+
+ ALTER TABLE users
+ ADD COLUMN phone_number VARCHAR(15) NULL,
+ ADD COLUMN address VARCHAR(255) NULL,
+ ADD COLUMN date_of_birth DATE NULL;
+
+
+
+
